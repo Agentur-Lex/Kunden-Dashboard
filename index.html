@@ -689,7 +689,7 @@ function hideLoading(){var el=document.getElementById('sb-loading');if(el)el.sty
     <div class="nav-label" style="margin-top:8px">Analyse</div>
     <div class="nav-item" id="nav-analytics" onclick="showPage('analytics',this);clearAnalyticsBadge()" style="position:relative"><svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0"><polyline points="2,15 7,9 11,12 16,6 18,8"/><path d="M2 18h16"/></svg> Analysedaten<span class="analytics-badge" id="analytics-badge">neu</span></div>
     <div class="nav-item" id="nav-strategy" onclick="showPage('strategy',this)"><svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0"><circle cx="10" cy="10" r="7.5"/><circle cx="10" cy="10" r="4"/><circle cx="10" cy="10" r=".8" fill="currentColor"/></svg> Strategie</div>
-    <div class="nav-item agency-only" onclick="showPage('settings',this)"><svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0"><circle cx="7.5" cy="10" r="4"/><path d="M11 8.5l7 7"/><path d="M15 12.5l2-2"/><path d="M13.5 14l2-2"/></svg> Zugangsdaten</div>
+    <div class="nav-item agency-only" onclick="showPage('settings',this)"><svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0"><circle cx="7.5" cy="10" r="4"/><path d="M11 8.5l7 7"/><path d="M15 12.5l2-2"/><path d="M13.5 14l2-2"/></svg> Sicherheit</div>
     <div class="sidebar-bottom">
       <div class="user-card" id="sidebar-user-card" style="display:none">
         <div class="user-av" id="sidebar-avatar">K</div>
@@ -1042,8 +1042,13 @@ function hideLoading(){var el=document.getElementById('sb-loading');if(el)el.sty
 
       <!-- ZUGANGSDATEN -->
       <div class="page agency-only" id="page-settings">
-        <div class="page-title">Zugangsdaten <span class="badge b-high">Nur Agentur</span></div>
+        <div class="page-title">Sicherheit <span class="badge b-high">Nur Agentur</span></div>
         <div class="card"><div class="card-title">Kunden-Logins</div><div id="cred-list"></div></div>
+        <div class="card agency-only" id="backup-card"><div class="card-title">Daten-Backup</div>
+          <div style="font-size:12px;color:var(--text2);line-height:1.6;margin-bottom:12px">Es wird automatisch einmal pro Woche ein Backup aller Daten erstellt. Es gibt immer 2 Backups &ndash; das neue ersetzt das &auml;lteste. Enth&auml;lt auch Zugangsdaten: Datei sicher aufbewahren.</div>
+          <div id="backup-list" style="font-size:12px;color:var(--text3)">Lade&nbsp;&hellip;</div>
+          <div style="margin-top:12px"><button class="btn-outline" onclick="createBackupNow()" style="font-size:11px;padding:6px 14px">Jetzt Backup erstellen</button></div>
+        </div>
       </div>
 
     
@@ -1812,7 +1817,7 @@ async function doLogin(){
   }catch(e){hideLoading();console.error('LOGIN ERROR:',e);err.textContent='Fehler: '+e.message;err.style.display='block';}
 }
 
-async function doLogout(){var sb=getSB();await sb.auth.signOut();SESSION={type:null,key:null};ROLE='agency';var _ns=document.getElementById('nav-strategy');if(_ns)_ns.style.display='';var _nt=document.getElementById('nav-todos');if(_nt)_nt.style.display='';ACTIVE_CUSTOMER='';DATA={};CREDS={};showScreen('screen-login');}
+async function doLogout(){var sb=getSB();await sb.auth.signOut();SESSION={type:null,key:null};ROLE='agency';setTimeout(function(){if(window._autoBackupCheck)_autoBackupCheck();},5000);var _ns=document.getElementById('nav-strategy');if(_ns)_ns.style.display='';var _nt=document.getElementById('nav-todos');if(_nt)_nt.style.display='';ACTIVE_CUSTOMER='';DATA={};CREDS={};showScreen('screen-login');}
 
 async function doForgot(){
   var u=(document.getElementById('forgot-user')||{}).value.trim();
@@ -1881,7 +1886,7 @@ function startAgencySession(){
   try{_lc=sessionStorage.getItem('lastCustomer')||localStorage.getItem('lastCustomer')||'';}catch(e){}
   ACTIVE_CUSTOMER=(_lc&&DATA[_lc])?_lc:(Object.keys(DATA)[0]||'');
   var _savedAC=ACTIVE_CUSTOMER;
-  updateTodoBadge();showScreen('main-app');document.getElementById('agency-tb').style.display='flex';document.querySelector('.sidebar').classList.remove('sidebar-client');document.getElementById('client-tb').style.display='none';document.getElementById('agency-chip').style.display='flex';document.getElementById('client-chip').style.display='none';var _msb=document.getElementById('manual-save-btn');if(_msb)_msb.style.display='inline-flex';ROLE='agency';ACTIVE_CUSTOMER=_savedAC||getCustomerKeys()[0]||'';document.getElementById('sidebar-agency-overview').style.display='block';document.querySelectorAll('.agency-only').forEach(function(el){el.style.display='';});document.querySelectorAll('.client-only').forEach(function(el){el.style.display='none';});var rab=document.getElementById('role-agency-btn');if(rab)rab.classList.add('active');var rcb=document.getElementById('role-client-btn');if(rcb)rcb.classList.remove('active');document.getElementById('sidebar-user-card').style.display='none';syncDropdowns();renderCredList();showPage('agency-overview',document.getElementById('nav-agency-overview'));renderAgencyOverview();var _cd=document.getElementById('cust-dropdown');if(_cd)_cd.style.display='none';var _cl=document.querySelector('#agency-tb span');if(_cl)_cl.style.display='none';updateShootReminder();flushPendingNotifications();updateUndoBtn();checkAnalyticsReminder();setTimeout(checkMissingCaptionAndLink,1000);
+  updateTodoBadge();showScreen('main-app');document.getElementById('agency-tb').style.display='flex';document.querySelector('.sidebar').classList.remove('sidebar-client');document.getElementById('client-tb').style.display='none';document.getElementById('agency-chip').style.display='flex';document.getElementById('client-chip').style.display='none';var _msb=document.getElementById('manual-save-btn');if(_msb)_msb.style.display='inline-flex';ROLE='agency';setTimeout(function(){if(window._autoBackupCheck)_autoBackupCheck();},5000);ACTIVE_CUSTOMER=_savedAC||getCustomerKeys()[0]||'';document.getElementById('sidebar-agency-overview').style.display='block';document.querySelectorAll('.agency-only').forEach(function(el){el.style.display='';});document.querySelectorAll('.client-only').forEach(function(el){el.style.display='none';});var rab=document.getElementById('role-agency-btn');if(rab)rab.classList.add('active');var rcb=document.getElementById('role-client-btn');if(rcb)rcb.classList.remove('active');document.getElementById('sidebar-user-card').style.display='none';syncDropdowns();renderCredList();showPage('agency-overview',document.getElementById('nav-agency-overview'));renderAgencyOverview();var _cd=document.getElementById('cust-dropdown');if(_cd)_cd.style.display='none';var _cl=document.querySelector('#agency-tb span');if(_cl)_cl.style.display='none';updateShootReminder();flushPendingNotifications();updateUndoBtn();checkAnalyticsReminder();setTimeout(checkMissingCaptionAndLink,1000);
   if(null&&!isInStandaloneMode()){try{if(!sessionStorage.getItem('pwa_dismissed_session')){setTimeout(function(){var b=document.getElementById('pwa-banner');if(b)b.style.display='flex';},2000);}}catch(e){}}
 }
 function startClientSession(k){
@@ -1984,7 +1989,7 @@ function resetAllEditStates(){
   if(obp){obp.style.maxHeight='0';obp.style.marginTop='0';obp.style.borderTopWidth='0';obp.style.paddingTop='0';obp.style.display='';}
 }
 function agencySwitchCustomer(k){ACTIVE_CUSTOMER=k;try{sessionStorage.setItem('lastCustomer',k);localStorage.setItem('lastCustomer',k);}catch(e){}resetAllEditStates();renderCustomerView();updateTodoBadge();updateShootReminder();}
-function showPage(id,el){['content-modal','shoot-add-modal','shoot-detail-modal','pw-change-modal','onboarding-modal','import-help-modal'].forEach(function(m){var e=document.getElementById(m);if(e)e.style.display='none';});document.querySelectorAll('.page').forEach(function(p){p.classList.remove('active');});document.querySelectorAll('.nav-item').forEach(function(n){n.classList.remove('active');});;var hideCustSel=['overview','settings','agency-overview','todos'];var custSel=document.getElementById('cust-dropdown');var custLbl=document.querySelector('#agency-tb span');if(custSel){custSel.style.display=hideCustSel.indexOf(id)!==-1?'none':'';if(custLbl)custLbl.style.display=hideCustSel.indexOf(id)!==-1?'none':'';};
+function showPage(id,el){if(id==='settings'&&window.loadBackupList)setTimeout(loadBackupList,50);['content-modal','shoot-add-modal','shoot-detail-modal','pw-change-modal','onboarding-modal','import-help-modal'].forEach(function(m){var e=document.getElementById(m);if(e)e.style.display='none';});document.querySelectorAll('.page').forEach(function(p){p.classList.remove('active');});document.querySelectorAll('.nav-item').forEach(function(n){n.classList.remove('active');});;var hideCustSel=['overview','settings','agency-overview','todos'];var custSel=document.getElementById('cust-dropdown');var custLbl=document.querySelector('#agency-tb span');if(custSel){custSel.style.display=hideCustSel.indexOf(id)!==-1?'none':'';if(custLbl)custLbl.style.display=hideCustSel.indexOf(id)!==-1?'none':'';};
   var saf=document.getElementById('shoot-add-form');if(saf)saf.style.display='none';
   var satb=document.getElementById('shoot-add-toggle-btn');if(satb)satb.textContent='+ Drehtermin';var pg=document.getElementById('page-'+id);if(pg){pg.classList.add('active');pg.classList.remove('page-visible');requestAnimationFrame(function(){requestAnimationFrame(function(){pg.classList.add('page-visible');});});}if(el)el.classList.add('active');if(id==='agency-overview')renderAgencyOverview();else renderCustomerView();}
 function openModal(id){var e=document.getElementById(id);if(e)e.style.display='flex';}
@@ -2987,6 +2992,7 @@ function renderShootsList(){
           if(!confirm('Drehtermin wirklich löschen?'))return;
           pushUndo();
           cd().shoots.splice(shootIdx,1);
+          if(!cd().shoots.length)cd()._shootsClearedByUser=true;
           scheduleSave();
           renderShootsList();
           buildCalendar();
@@ -4031,7 +4037,7 @@ function _themaGrow(el){el.style.height='auto';el.style.height=(el.scrollHeight+
 function _themaShrink(el){el.style.height=el.getAttribute('data-h')||'';el.scrollTop=0;}
 function _themaKey(e){if(e.key==='Enter'){e.preventDefault();e.target.blur();}}
 function addContentRow(){pushUndo();cd().rows.push({date:getTodayISO(),name:'',link:'',art:ART_OPTS[0],spez:getArtDesc(ART_OPTS[0]),caption:''});scheduleSave();renderContentTable();buildCalendar();}
-function deleteRow(ri){pushUndo();cd().rows.splice(ri,1);scheduleSave();renderContentTable();buildCalendar();closeModal('content-modal');}
+function deleteRow(ri){pushUndo();cd().rows.splice(ri,1);if(!cd().rows.length)cd()._rowsClearedByUser=true;scheduleSave();renderContentTable();buildCalendar();closeModal('content-modal');}
 function openContentModal(ri){
   var row=cd().rows[ri];
   document.getElementById('content-modal-title').textContent=row.name||'Beitrag';
@@ -4776,6 +4782,58 @@ function buildCalendarAnimated(){
 }
 
 // ── ZUGANGSDATEN LISTE ──
+
+// ===== BACKUP (nur Agentur; Daten liegen in Supabase-Tabelle "backups", Zugriff nur per RPC) =====
+function _bkFmt(iso){try{return new Date(iso).toLocaleString('de-DE',{dateStyle:'medium',timeStyle:'short'});}catch(e){return iso;}}
+async function loadBackupList(){
+  var el=document.getElementById('backup-list');if(!el||ROLE!=='agency')return;
+  var r=await sb.rpc('list_backups');
+  if(r.error){el.textContent='Backup-System noch nicht eingerichtet (SQL in Supabase ausf\u00fchren).';return;}
+  var rows=r.data||[];
+  if(!rows.length){el.textContent='Noch kein Backup vorhanden.';return;}
+  el.innerHTML='';
+  rows.forEach(function(b){
+    var d=document.createElement('div');d.style.cssText='display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--border);flex-wrap:wrap';
+    var t=document.createElement('span');t.style.cssText='flex:1;min-width:160px;color:var(--text)';
+    t.textContent='Backup '+b.slot+' \u2013 '+_bkFmt(b.created_at)+(b.summary?' ('+b.summary+')':'');
+    var dl=document.createElement('button');dl.className='btn-outline';dl.style.cssText='font-size:11px;padding:5px 12px';dl.textContent='Herunterladen';dl.onclick=function(){downloadBackup(b.slot);};
+    var rs=document.createElement('button');rs.className='btn-outline';rs.style.cssText='font-size:11px;padding:5px 12px;color:#B3261E';rs.textContent='Wiederherstellen';rs.onclick=function(){restoreBackup(b.slot,b.created_at);};
+    d.appendChild(t);d.appendChild(dl);d.appendChild(rs);el.appendChild(d);
+  });
+}
+async function downloadBackup(slot){
+  var r=await sb.rpc('get_backup',{p_slot:slot});
+  if(r.error||!r.data){alert('Backup konnte nicht geladen werden: '+(r.error?r.error.message:'leer'));return;}
+  var blob=new Blob([JSON.stringify(r.data)],{type:'application/json'});
+  var a=document.createElement('a');a.href=URL.createObjectURL(blob);
+  a.download='backup_slot'+slot+'_'+new Date().toISOString().slice(0,10)+'.json';
+  document.body.appendChild(a);a.click();document.body.removeChild(a);setTimeout(function(){URL.revokeObjectURL(a.href);},2000);
+}
+async function createBackupNow(){
+  if(ROLE!=='agency')return;
+  var r=await sb.rpc('create_backup');
+  if(r.error){alert('Backup fehlgeschlagen: '+r.error.message);return;}
+  loadBackupList();
+}
+async function restoreBackup(slot,iso){
+  if(ROLE!=='agency')return;
+  if(!confirm('ACHTUNG: Alle aktuellen Daten werden durch Backup '+slot+' ('+_bkFmt(iso)+') ersetzt. Alles, was danach ge\u00e4ndert wurde, geht verloren.\n\nFortfahren?'))return;
+  if(!confirm('Wirklich wiederherstellen? Tipp: Vorher das aktuelle Backup herunterladen.'))return;
+  var r=await sb.rpc('restore_backup',{p_slot:slot});
+  if(r.error){alert('Wiederherstellen fehlgeschlagen (nichts wurde ver\u00e4ndert): '+r.error.message);return;}
+  alert('Backup wiederhergestellt. Die Seite wird neu geladen.');
+  location.reload();
+}
+async function _autoBackupCheck(){
+  try{
+    if(ROLE!=='agency')return;
+    var r=await sb.rpc('list_backups');
+    if(r.error)return;
+    var rows=r.data||[];var newest=0;
+    rows.forEach(function(b){var t=new Date(b.created_at).getTime();if(t>newest)newest=t;});
+    if(Date.now()-newest>7*24*3600*1000){await sb.rpc('create_backup');}
+  }catch(e){}
+}
 function renderCredList(){
   var el=document.getElementById('cred-list');
   if(!el)return;
@@ -6651,7 +6709,7 @@ async function loadCustomerData(custId,custObj){
     contentRowsData.forEach(function(row){
       // Ohne Namen: nie als Duplikat behandeln
       if(!row.name||row.name.trim()==='')return;
-      var key=(row.date||'')+'|'+row.name+'|'+(row.link||'')+'|'+(row.art||'');
+      var key=[row.date||'',row.name,row.link||'',row.art||'',row.spez||'',row.caption||'',row.plat||''].join('|');
       if(seen[key]){dupIds.push(row.id);}
       else{seen[key]=row.id;}
     });
@@ -6671,7 +6729,7 @@ async function loadCustomerData(custId,custObj){
     todosData.forEach(function(row){
       // Ohne Text: NIE als Duplikat behandeln
       if(!row.text||row.text.trim()==='')return;
-      var key=row.text+'|'+(row.created_at||'')+'|'+(row.assign||'');
+      var key=JSON.stringify(Object.assign({},row,{id:null}));
       if(seenT[key]){dupTIds.push(row.id);}
       else{seenT[key]=row.id;}
     });
@@ -6690,7 +6748,7 @@ async function loadCustomerData(custId,custObj){
       // Ohne Datum: NIE als Duplikat behandeln
       if(!row.date||row.date==='')return;
       // Nur mit vollständigen Feldern + created_at Zeitstempel
-      var key=row.date+'|'+(row.title||'')+'|'+(row.time||'')+'|'+(row.location||'')+'|'+(row.created_at||'');
+      var key=JSON.stringify(Object.assign({},row,{id:null,created_at:null,sort_order:null}));
       // Zusätzlicher Schutz: Title muss nicht-leer sein
       if(!row.title||row.title.trim()==='')return;
       if(seenS[key]){dupSIds.push(row.id);}
@@ -6704,6 +6762,10 @@ async function loadCustomerData(custId,custObj){
     }
   }
   DATA[custId]=sbRowToData(cust,r[0].data||[],r[1].data||[],r[2].data||[],r[3].data||[],r[4].data||{},r[5].data||{});
+  // Ladefehler: Speichern für diesen Kunden sperren, damit leere Daten nie die DB überschreiben
+  var _loadOk=!(r[0].error||r[1].error||r[2].error||r[3].error||r[4].error||r[5].error);
+  DATA[custId]._loadOk=_loadOk;
+  if(!_loadOk){console.error('loadCustomerData: Ladefehler',[r[0].error,r[1].error,r[2].error,r[3].error,r[4].error,r[5].error]);showToast('⚠ Daten von „'+(cust.name||custId)+'“ konnten nicht vollständig geladen werden – Speichern ist gesperrt. Bitte Seite neu laden.');}
   // DB-Reparatur: leere Fragen-Array zurückschreiben mit Standardfragen
   if(r[4].data&&r[4].data.questions&&r[4].data.questions.length===0){
     sb.from('onboarding').update({questions:DEFAULT_QUESTIONS.slice()}).eq('customer_id',custId).then(function(){});
@@ -6726,6 +6788,7 @@ async function loadCustomerData(custId,custObj){
 }
 async function sbSaveCustomer(){
   if(!ACTIVE_CUSTOMER)return;var sb=getSB();var d=cd();var cId=ACTIVE_CUSTOMER;
+  if(d._loadOk===false){console.warn('Kundendaten: Speichern gesperrt (Ladefehler)');return;}
   var anRes=await sb.from('analytics').select('id').eq('customer_id',cId).limit(1);
   if(anRes.data&&anRes.data.length){
     var upRes=await sb.from('analytics').update({data:d.analytics,stand_datum:(d.analytics&&d.analytics.standDatum)||null}).eq('customer_id',cId);
@@ -6750,6 +6813,7 @@ async function sbSaveAllTodos(){
   _sbSaveTodosInFlight=true;
   try{
   var sb=getSB();var todos=cd().todos||[];var cId=ACTIVE_CUSTOMER;
+  if(cd()._loadOk===false){console.warn('todos: Speichern gesperrt (Ladefehler)');return;}
   // Einzelne Todos upserten statt delete+insert (RLS-sicher für Kunden)
   for(var i=0;i<todos.length;i++){
     var t=todos[i];
@@ -6788,6 +6852,7 @@ async function sbSaveAllShoots(overrideCustId){
   _sbSaveShootsInFlight=true;
   try{
   var sb=getSB();var shoots=(DATA[cId]&&DATA[cId].shoots)||[];
+  if(DATA[cId]&&DATA[cId]._loadOk===false){console.warn('shoots: Speichern gesperrt (Ladefehler)');return;}
   // Upsert per Eintrag (RLS-sicher für Kunden)
   for(var i=0;i<shoots.length;i++){
     var s=shoots[i];
@@ -6805,7 +6870,7 @@ async function sbSaveAllShoots(overrideCustId){
     var dbRes=await sb.from('shoots').select('id').eq('customer_id',cId);
     if(dbRes.data){
       var toDelete=dbRes.data.map(function(r){return r.id;}).filter(function(id){return localIds.indexOf(id)===-1;});
-      if(toDelete.length)await sb.from('shoots').delete().in('id',toDelete);
+      if(toDelete.length&&(localIds.length||(DATA[cId]&&DATA[cId]._shootsClearedByUser))){await sb.from('shoots').delete().in('id',toDelete);if(DATA[cId])DATA[cId]._shootsClearedByUser=false;}
     }
   }
   } finally { _sbSaveShootsInFlight=false; }
@@ -6813,30 +6878,46 @@ async function sbSaveAllShoots(overrideCustId){
 var _sbSaveContentInFlight=false;
 async function sbSaveAllContentRows(){
   if(!ACTIVE_CUSTOMER)return;
+  // Schutz: Daten des Kunden wurden nie vollständig geladen -> NICHT speichern
+  if(cd()&&cd()._loadOk===false){console.warn('content_rows: Speichern gesperrt (Ladefehler)');return;}
   // Mutex: verhindert parallele Saves die Duplikate erzeugen
   if(_sbSaveContentInFlight){
-    // Erneut planen sobald der laufende Save fertig ist
     setTimeout(function(){sbSaveAllContentRows();},250);
     return;
   }
   _sbSaveContentInFlight=true;
   try{
-    var sb=getSB();var rows=cd().rows||[];var cId=ACTIVE_CUSTOMER;
-    // Backup: bestehende Zeilen sichern vor dem Löschen
-    var backup=await sb.from('content_rows').select('*').eq('customer_id',cId);
-    var backupRows=backup.data||[];
-    var delRes=await sb.from('content_rows').delete().eq('customer_id',cId);
-    if(delRes.error){console.error('content_rows delete error:',delRes.error);return;}
-    if(!rows.length)return;
+    var sb=getSB();var d=cd();var rows=d.rows||[];var cId=ACTIVE_CUSTOMER;
+    // Bestehenden Stand der DB lesen. Ohne Kenntnis des DB-Stands wird NIE gelöscht.
+    var cur=await sb.from('content_rows').select('id').eq('customer_id',cId);
+    if(cur.error){console.error('content_rows read error:',cur.error);return;}
+    var oldIds=(cur.data||[]).map(function(r){return r.id;});
+    if(!rows.length){
+      // Leere lokale Liste darf eine gefüllte DB nur leeren, wenn der Nutzer bewusst alles gelöscht hat
+      if(oldIds.length&&d._rowsClearedByUser){
+        var delAll=await sb.from('content_rows').delete().in('id',oldIds);
+        if(delAll.error)console.error('content_rows delete error:',delAll.error);
+      }else if(oldIds.length){
+        console.warn('content_rows: lokale Liste leer, DB enthält '+oldIds.length+' Zeilen -> nichts gelöscht');
+      }
+      d._rowsClearedByUser=false;
+      return;
+    }
     var dbRows=rows.map(function(r,i){return{customer_id:cId,date:r.date||null,name:r.name||'',link:r.link||'',art:r.art||'',spez:r.spez||'',caption:r.caption||'',plat:r.plat||'',sort_order:i};});
+    // Erst die neuen Zeilen einfügen ...
     var res=await sb.from('content_rows').insert(dbRows).select();
     if(res.error){
-      console.error('content_rows insert error – rolling back:',res.error);
-      if(backupRows.length)await sb.from('content_rows').insert(backupRows);
-      showToast('Fehler beim Speichern der Content-Liste – wird wiederhergestellt');
+      console.error('content_rows insert error (alte Zeilen bleiben unverändert):',res.error);
+      showToast('Fehler beim Speichern der Content-Liste – bisherige Daten bleiben erhalten');
       return;
     }
     if(res.data)res.data.forEach(function(r,i){if(rows[i])rows[i]._id=r.id;});
+    // ... und erst danach die alten entfernen (nie ein Zustand ohne Daten)
+    if(oldIds.length){
+      var del=await sb.from('content_rows').delete().in('id',oldIds);
+      if(del.error)console.error('content_rows alte Zeilen konnten nicht entfernt werden:',del.error);
+    }
+    d._rowsClearedByUser=false;
   } finally {
     _sbSaveContentInFlight=false;
   }
@@ -6864,6 +6945,7 @@ function pushUndo(){
   if(!ACTIVE_CUSTOMER||!DATA[ACTIVE_CUSTOMER])return;
   var d=DATA[ACTIVE_CUSTOMER];
   _undoStack.push({
+    cust:ACTIVE_CUSTOMER,
     rows:JSON.parse(JSON.stringify(d.rows||[])),
     todos:JSON.parse(JSON.stringify(d.todos||[])),
     shoots:JSON.parse(JSON.stringify(d.shoots||[]))
@@ -6872,8 +6954,9 @@ function pushUndo(){
   updateUndoBtn();
 }
 
+function _undoIdx(){for(var i=_undoStack.length-1;i>=0;i--){if(_undoStack[i].cust===ACTIVE_CUSTOMER)return i;}return -1;}
 function updateUndoBtn(){
-  var can=_undoStack.length>0;
+  var can=_undoIdx()>-1;
   ['undo-btn'].forEach(function(id){
     var btn=document.getElementById(id);
     if(!btn)return;
@@ -6885,8 +6968,11 @@ function updateUndoBtn(){
 }
 
 function undoLast(){
-  if(!_undoStack.length||!ACTIVE_CUSTOMER)return;
-  var snap=_undoStack.pop();
+  if(!ACTIVE_CUSTOMER||!DATA[ACTIVE_CUSTOMER])return;
+  var ui=_undoIdx();if(ui<0)return;   // Schritte anderer Kunden werden nie angewendet
+  var snap=_undoStack.splice(ui,1)[0];
+  if(!snap.rows.length)DATA[ACTIVE_CUSTOMER]._rowsClearedByUser=true;
+  if(!snap.shoots.length)DATA[ACTIVE_CUSTOMER]._shootsClearedByUser=true;
   DATA[ACTIVE_CUSTOMER].rows=snap.rows;
   DATA[ACTIVE_CUSTOMER].todos=snap.todos;
   DATA[ACTIVE_CUSTOMER].shoots=snap.shoots;
@@ -7288,6 +7374,7 @@ function bulkDelete(){
   pushUndo();
   var indices=Array.from(_bulkSelected).sort(function(a,b){return b-a;});
   indices.forEach(function(i){cd().rows.splice(i,1);});
+  if(!cd().rows.length)cd()._rowsClearedByUser=true;
   _bulkSelected.clear();
   scheduleSave();renderContentTable();buildCalendar();bulkUpdateBar();
 }
