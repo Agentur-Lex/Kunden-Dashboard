@@ -4787,7 +4787,7 @@ function buildCalendarAnimated(){
 function _bkFmt(iso){try{return new Date(iso).toLocaleString('de-DE',{dateStyle:'medium',timeStyle:'short'});}catch(e){return iso;}}
 async function loadBackupList(){
   var el=document.getElementById('backup-list');if(!el||ROLE!=='agency')return;
-  var r=await sb.rpc('list_backups');
+  var r=await getSB().rpc('list_backups');
   if(r.error){el.textContent='Backup-System noch nicht eingerichtet (SQL in Supabase ausf\u00fchren).';return;}
   var rows=r.data||[];
   if(!rows.length){el.textContent='Noch kein Backup vorhanden.';return;}
@@ -4802,7 +4802,7 @@ async function loadBackupList(){
   });
 }
 async function downloadBackup(slot){
-  var r=await sb.rpc('get_backup',{p_slot:slot});
+  var r=await getSB().rpc('get_backup',{p_slot:slot});
   if(r.error||!r.data){alert('Backup konnte nicht geladen werden: '+(r.error?r.error.message:'leer'));return;}
   var blob=new Blob([JSON.stringify(r.data)],{type:'application/json'});
   var a=document.createElement('a');a.href=URL.createObjectURL(blob);
@@ -4811,7 +4811,7 @@ async function downloadBackup(slot){
 }
 async function createBackupNow(){
   if(ROLE!=='agency')return;
-  var r=await sb.rpc('create_backup');
+  var r=await getSB().rpc('create_backup');
   if(r.error){alert('Backup fehlgeschlagen: '+r.error.message);return;}
   loadBackupList();
 }
@@ -4819,7 +4819,7 @@ async function restoreBackup(slot,iso){
   if(ROLE!=='agency')return;
   if(!confirm('ACHTUNG: Alle aktuellen Daten werden durch Backup '+slot+' ('+_bkFmt(iso)+') ersetzt. Alles, was danach ge\u00e4ndert wurde, geht verloren.\n\nFortfahren?'))return;
   if(!confirm('Wirklich wiederherstellen? Tipp: Vorher das aktuelle Backup herunterladen.'))return;
-  var r=await sb.rpc('restore_backup',{p_slot:slot});
+  var r=await getSB().rpc('restore_backup',{p_slot:slot});
   if(r.error){alert('Wiederherstellen fehlgeschlagen (nichts wurde ver\u00e4ndert): '+r.error.message);return;}
   alert('Backup wiederhergestellt. Die Seite wird neu geladen.');
   location.reload();
@@ -4827,11 +4827,11 @@ async function restoreBackup(slot,iso){
 async function _autoBackupCheck(){
   try{
     if(ROLE!=='agency')return;
-    var r=await sb.rpc('list_backups');
+    var r=await getSB().rpc('list_backups');
     if(r.error)return;
     var rows=r.data||[];var newest=0;
     rows.forEach(function(b){var t=new Date(b.created_at).getTime();if(t>newest)newest=t;});
-    if(Date.now()-newest>7*24*3600*1000){await sb.rpc('create_backup');}
+    if(Date.now()-newest>7*24*3600*1000){await getSB().rpc('create_backup');}
   }catch(e){}
 }
 function renderCredList(){
