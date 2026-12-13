@@ -6776,6 +6776,10 @@ async function loadCustomerData(custId,custObj){
   }
   ACTIVE_CUSTOMER=custId;
   var cred=r[6].data||{};
+  // Kunden dürfen customer_creds nicht lesen (enthält Passwörter) → nur das Flag per RPC holen
+  if(!r[6].data&&ROLE!=='agency'){
+    try{var _pc=await sb.rpc('my_pw_changed');cred={pw_changed:(!_pc.error&&_pc.data===true)};if(_pc.error)console.warn('my_pw_changed:',_pc.error.message);}catch(e){cred={pw_changed:false};}
+  }
   CREDS[custId]={
     username:cust.slug||'',
     label:cust.name||'Kunde',
