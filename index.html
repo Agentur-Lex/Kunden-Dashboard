@@ -7050,7 +7050,7 @@ async function doSetPassword(){
     if(upd.error){hideLoading();err.textContent='Fehler: '+upd.error.message;err.style.display='block';return;}
     // pw_changed = true in DB setzen
     if(SESSION&&SESSION.key){
-      await sb.from('customer_creds').update({pw_changed:true}).eq('customer_id',SESSION.key);
+      await sb.rpc('mark_pw_changed');
       if(CREDS[SESSION.key]){CREDS[SESSION.key].pwChanged=true;CREDS[SESSION.key].resetPending=false;}
     }
     hideLoading();
@@ -7113,7 +7113,7 @@ async function doChangePasswordSB(){
   var upd=await sb.auth.updateUser({password:n1});
   if(upd.error){err.style.display='block';err.textContent='Fehler: '+upd.error.message;return;}
   // Mark password as changed in DB
-  if(SESSION&&SESSION.key){getSB().from('customer_creds').update({pw_changed:true}).eq('customer_id',SESSION.key).then(function(){});}
+  if(SESSION&&SESSION.key){getSB().rpc('mark_pw_changed').then(function(){});}
   ok.style.display='block';
   setTimeout(function(){ok.style.display='none';closeModal('pw-change-modal');['pw-old','pw-new1','pw-new2'].forEach(function(id){var e=document.getElementById(id);if(e)e.value='';});},1600);
 }
