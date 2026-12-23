@@ -2284,19 +2284,24 @@ async function addCustomer(){
     }
     if(custRes.error||!custRes.data){hideLoading();alert('Fehler beim Anlegen des Kunden.');return;}
     var custId=custRes.data.id;var email=usernameToEmail(user);
-    var signupRes=await sb.auth.signUp({email:email,password:pw});
+    // Konto in EINEM SEPARATEN Client anlegen, damit die Agentur-Sitzung nicht durch den neuen Kunden ersetzt wird
+    var _tmp=supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false,storageKey:'signup-tmp'}});
+    var signupRes=await _tmp.auth.signUp({email:email,password:pw});
     
     var newUser = signupRes.data&&(signupRes.data.user||signupRes.data.session&&signupRes.data.session.user);
     if(signupRes.error){console.error('signUp error:',signupRes.error);}
     if(!signupRes.error&&newUser){
       var newUid=newUser.id;
-      await sb.from('user_customer').insert({user_id:newUid,customer_id:custId,role:'client'});
+      var _e1=await sb.from('user_customer').insert({user_id:newUid,customer_id:custId,role:'client'});
       var agRes=await sb.auth.getUser();
-      if(agRes.data&&agRes.data.user){await sb.from('user_customer').upsert({user_id:agRes.data.user.id,customer_id:custId,role:'agency'},{onConflict:'user_id,customer_id'});}
-    }
-    await sb.from('onboarding').insert({customer_id:custId,questions:DEFAULT_QUESTIONS.slice(),answers:{},social_creds:{},ob_steps:[]});
-    await sb.from('strategy').insert({customer_id:custId,data:{}});
-    await sb.from('customer_creds').insert({customer_id:custId,label:name,temp_pw:pw,pw_changed:false});
+      var _e2=agRes.data&&agRes.data.user?await sb.from('user_customer').upsert({user_id:agRes.data.user.id,customer_id:custId,role:'agency'},{onConflict:'user_id,customer_id'}):{};
+      if(_e1.error||_e2.error)console.error('user_customer:',_e1.error||_e2.error);
+    }else if(signupRes.error){hideLoading();alert('Kundenkonto konnte nicht angelegt werden: '+signupRes.error.message);return;}
+    var _se=[];
+    var _r1=await sb.from('onboarding').insert({customer_id:custId,questions:DEFAULT_QUESTIONS.slice(),answers:{},social_creds:{},ob_steps:[]});if(_r1.error)_se.push('Onboarding: '+_r1.error.message);
+    var _r2=await sb.from('strategy').insert({customer_id:custId,data:{}});if(_r2.error)_se.push('Strategie: '+_r2.error.message);
+    var _r3=await sb.from('customer_creds').insert({customer_id:custId,label:name,temp_pw:pw,pw_changed:false});if(_r3.error)_se.push('Zugangsdaten: '+_r3.error.message);
+    if(_se.length)alert('Kunde angelegt, aber nicht alles gespeichert:\n'+_se.join('\n'));
     DATA[custId]=makeEmptyCustomer(name);
   var nowD=new Date();
   var mShortC=['Jan','Feb','Mär','Apr','Mai','Jun','Jul','Aug','Sep','Okt','Nov','Dez'];
