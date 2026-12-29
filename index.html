@@ -7039,10 +7039,33 @@ async function manualSave(){
   }
   if(btn)btn.disabled=false;
 }
+var _isDirty=false;
 function _setDirty(on){
+  _isDirty=!!on;
   var dot=document.getElementById('save-dirty-dot');
   if(dot)dot.style.display=on?'block':'none';
 }
+// Warnung beim Schließen/Neuladen mit ungespeicherten Änderungen
+window.addEventListener('beforeunload',function(e){
+  if(_isDirty&&ACTIVE_CUSTOMER){
+    // zusätzlich noch schnell versuchen zu speichern (läuft evtl. noch an, bevor die Seite schließt)
+    try{clearTimeout(_sbSaveTimer);sbSaveCustomer();sbSaveAllTodos();sbSaveAllShoots();sbSaveAllContentRows();}catch(x){}
+    e.preventDefault();e.returnValue='';return '';
+  }
+});
+// Handy/PWA: beim Wegwechseln der App sofort speichern (dort feuert beforeunload oft nicht)
+document.addEventListener('visibilitychange',function(){
+  if(document.visibilityState==='hidden'&&_isDirty&&ACTIVE_CUSTOMER){
+    clearTimeout(_sbSaveTimer);
+    _saveErrs=[];
+    Promise.resolve().then(async function(){
+      try{
+        await sbSaveCustomer();await sbSaveAllTodos();await sbSaveAllShoots();await sbSaveAllContentRows();
+        if(!_saveErrs.length)_setDirty(false);
+      }catch(x){console.warn('Speichern beim Wegwechseln fehlgeschlagen:',x);}
+    });
+  }
+});
 function scheduleSave(){
   _setDirty(true);
   clearTimeout(_sbSaveTimer);_sbSaveTimer=setTimeout(async function(){
