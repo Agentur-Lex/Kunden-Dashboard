@@ -5005,6 +5005,13 @@ function buildFollowerChart(){
   if(!an.createdMonth)an.createdMonth='';
   if(!an.startMonth&&an.createdMonth)an.startMonth=an.createdMonth;
   var sd=an.standDatum||'';
+  // Im Bearbeitungsmodus gilt immer der VORHERIGE Monat als Stand. Vorher setzen, damit der eingetragene
+  // Wert nicht im alten Monat landet und nach dem Speichern (Stand wird aktualisiert) verschwindet.
+  if(isEdit){
+    var _pv=new Date();_pv=new Date(_pv.getFullYear(),_pv.getMonth()-1,1);
+    var _ps=mLong[_pv.getMonth()]+' '+_pv.getFullYear();
+    if(sd!==_ps){an.standDatum=_ps;sd=_ps;}
+  }
   var anchorM,anchorY;
   if(sd){var sdP=sd.split(' ');var mi=mLong.indexOf(sdP[0]);if(mi===-1)mi=mShort.indexOf(sdP[0]);anchorM=mi>=0?mi:new Date().getMonth();var y2=parseInt(sdP[1]);anchorY=y2>2000?y2:(y2>0?2000+y2:new Date().getFullYear());}
   else{anchorM=new Date().getMonth();anchorY=new Date().getFullYear();}
